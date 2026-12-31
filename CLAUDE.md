@@ -2,50 +2,40 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Development Commands
+## What this is
 
-- `npm run dev` - Start the Vite development server
-- `npm run build` - Build for production (runs TypeScript compilation then Vite build)
-- `npm run lint` - Run ESLint for code quality checks
-- `npm run preview` - Preview the production build locally
+「相模野基線」— a map piece in 14 scenes: the 5.2km baseline measured in 1882 grows through three rhombi (14.4 → 36.9 → 76.1km), reaches Tokyo, then spreads into the nationwide triangulation network. It is treated as a **work (作品)**: looking good matters more than traffic. Do not add pages or features for search.
 
-## Project Architecture
+The viewer sets the pace. Each scene explains one idea with concrete material (historical documents, the author's own photos), animates once, then **stops until the viewer presses 次へ**. Do not make scenes advance on their own.
 
-This is a React + TypeScript + Vite application that visualizes the historical Sagamino Baseline Survey, which was foundational to Japan's modern surveying system.
+Vanilla TypeScript + Vite + MapLibre GL v6. No framework. The 2025 React version is kept at git tag `archive/2025-react`; do not build on it.
 
-### Core Structure
+## Commands
 
-- **Interactive Map Visualization**: Uses MapLibre GL with GSI terrain data to show 3D topography
-- **Animation System**: Multi-stage surveying process with progressive disclosure of triangulation networks
-- **Distance Calculations**: Two implementations for high-precision geographic distance calculations using Vincenty's formula
+- `npm run dev` / `npm run build` / `npm run preview`
+- `npm test` (Vitest), `npm run lint`, `npm run typecheck`
 
-### Key Dependencies
+## Architecture
 
-- `maplibre-gl` + `maplibre-gl-gsi-terrain` - 3D mapping with Japanese terrain data
-- `@turf/turf` - Geospatial calculations and GeoJSON manipulation
-- `framer-motion` - Animation library (though currently unused in main component)
-- `react` v19 - Latest React with modern hooks
+- `src/timeline.ts` is the heart: `frameAt(t, size)` is a **pure function** from seconds to everything on the map (camera, lines, rods, points, angles, year). Never add animation state elsewhere. A scene is a time range; its last frame must equal the next scene's first frame (tested).
+- `src/story.ts` holds the text and the order of figures per scene; `src/pictures.ts` the images with captions and credits; `src/figures.ts` the drawn figures and tables; `src/guide.ts` renders them.
+- `src/player.ts`: `createLoop` guarantees at most one scheduled frame. The old version stacked loops, so keep its tests.
+- `src/main.ts` moves the map with `jumpTo`, then `src/overlay.ts` draws on a canvas in the map's `render` event so both stay in sync. The current scene index lives here because a boundary time belongs to two scenes.
+- `stageOf(size)` is the part of the screen the panel does not cover. Keep cameras and labels inside it.
+- `src/map.ts` layers: night terrain, then 迅速測図 (1880s map, darkened), then today's map. The 迅速測図 server is a shared one run by an individual: keep `bounds` and `maxzoom` tight.
+- Colours live in `src/theme.ts` and are mirrored in `src/style.css`.
 
-### Data Structure
+## Facts
 
-The application models historical surveying stages:
-1. **Baseline Points** (下溝村/座間村) - The original measured baseline
-2. **First Triangulation** (鳶尾山/長津田村) - Primary triangulation expansion  
-3. **Second Triangulation** (連光寺村/浅間山) - Secondary network expansion
-4. **Final Triangulation** (丹沢山/鹿野山/日本経緯度原点) - Connection to Japan's geodetic origin
+Every number or date shown needs a source listed in the 出典と注記 dialog (`index.html`) and README. Prefer the primary documents linked there over secondary pages.
 
-### Animation Flow
+- Lengths other than the baseline, and all angles, are computed from present-day coordinates — do not present them as 1882 observations.
+- The network must keep the note that it is not GSI's 「一等三角網図」.
+- The order of *calculation* (first → second → third 増大) is documented; the order people *travelled* differed. The `order` scene says so; keep the two apart.
+- No photo of the 1882 work has been found. The one in the `lay` scene is from 1910 and must say so.
+- National Diet Library images are loaded straight from its IIIF server and must keep the 「国立国会図書館ウェブサイトから転載」 credit. The server only supports rotation 0, so rotate with CSS.
+- Photos in `public/photos/` must have no EXIF, faces or private details, and carry the same creco.net watermark as the blog; generate them with `scripts/build-photos.py`.
 
-The app progresses through 5 animation steps (0-4), each revealing new triangulation networks and updating map layers dynamically. Each step includes:
-- GeoJSON layer updates for survey lines
-- Map view adjustments and camera positioning
-- Historical context descriptions
-- Interactive popups with surveying details
+## Checking visually
 
-### Distance Calculation Modules
-
-- `calculateDistance.ts` - Vincenty's formula implementation with haversine fallback
-- `getPreciseDistance.ts` - Alternative implementation with slightly different parameter order
-- Both use WGS84 ellipsoid parameters for high accuracy
-
-Note: There are currently two similar distance calculation files that should be consolidated.
+Check both 1440×900 and 390×844. Open `#scene-id` (for example `#lay`) to start from a scene; to see a scene's final frame at once, open the next scene and press ←. 404s for `dem_png` tiles are open sea and expected.

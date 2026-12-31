@@ -1,13 +1,80 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React + TS</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="ja">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>相模野基線 1882年の5.2kmが、日本へ広がるまで</title>
+		<meta name="description" content="明治15年、相模野で測られた5.2kmの線。鉄の竿で測り、三角形を重ねて76kmへ、そして全国へ広がるまでを、明治の地図と当時の資料、いまの写真でたどります。" />
+		<meta name="theme-color" content="#0b1c26" />
+		<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+	</head>
+	<body data-scene="title">
+		<div id="map" aria-hidden="true"></div>
+		<canvas id="overlay" aria-hidden="true"></canvas>
+
+		<header class="title">
+			<h1><ruby>相模野<rt>さがみの</rt>基線<rt>きせん</rt></ruby></h1>
+			<p>明治十五年、相模野で一本の線の長さを測った。<br />その線は三角形を重ねて、日本中へ広がっていく。</p>
+		</header>
+		<button id="begin" class="primary begin" type="button">はじめる</button>
+
+		<div class="tools">
+			<button id="ground" type="button"></button>
+			<button id="return" type="button">地図をもどす</button>
+		</div>
+
+		<main class="panel">
+			<article id="story" class="story" tabindex="-1" aria-live="polite"></article>
+			<div class="controls">
+				<nav id="scenes" class="scenes" aria-label="場面"></nav>
+				<div class="buttons">
+					<button id="back" type="button">戻る</button>
+					<button id="replay" type="button"></button>
+					<button id="next" class="primary" type="button"><b>次へ</b><span></span></button>
+				</div>
+			</div>
+		</main>
+
+		<footer class="credit">
+			<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>
+			<a href="https://habs.rad.naro.go.jp/" target="_blank" rel="noopener">迅速測図：農研機構</a>
+			<button id="open-about" type="button">出典と注記</button>
+		</footer>
+
+		<dialog id="viewer" class="viewer" aria-label="大きな画像">
+			<figure></figure>
+			<form method="dialog"><button type="submit">閉じる</button></form>
+		</dialog>
+
+		<dialog id="about" class="about" aria-labelledby="about-title">
+			<h2 id="about-title">出典と注記</h2>
+			<dl>
+				<dt>基線の長さ、道具、標石</dt>
+				<dd><a href="https://dl.ndl.go.jp/pid/975686/1/6" target="_blank" rel="noopener">『測地学委員会報告』第1巻「明治三十五年相模野基線測量」</a>（1916年）と、<a href="https://dl.ndl.go.jp/pid/975687/1/5" target="_blank" rel="noopener">第2巻「明治四十三年相模野基線測量」</a>（1916年）によります。5,209.9696mは1882年の実測値で、平均海面上の長さです。後ろの竿を前へ送る動きは、3本1組で使うという説明から描きました。鉄ののび縮みは、一般的な膨張率から計算した目安です。</dd>
+				<dt>作業の日付、人数、順番、作業の計画</dt>
+				<dd><a href="https://dl.ndl.go.jp/pid/965769/1/35" target="_blank" rel="noopener">『陸地測量部沿革誌』</a>（1922年）によります。歩いた順番は1883年の計画書（43〜44ページ）のもので、三角測量に関わる場所だけを拾いました。</dd>
+				<dt>全国の三角網</dt>
+				<dd>この三角網は独自に作成したもので、国土地理院の「一等三角網図」ではありません。測った年は<a href="https://dl.ndl.go.jp/pid/965770/1/22" target="_blank" rel="noopener">『陸地測量部沿革誌』附図の「一等三角測量一覧図」</a>にある、網ごとの年度です。1つの網の中での順番は史料からはわからないので、先に測られた網に近い所から広げています。三角点が置かれた年月の順に見たいときは、作者の<a href="https://creco.net/misc/triangulation-map/" target="_blank" rel="noopener">一等三角点網図</a>をご覧ください。</dd>
+				<dt>各地の基線</dt>
+				<dd>年と長さは、<a href="https://uenishi.on.coocan.jp/j683kisen.html" target="_blank" rel="noopener">上西勝也「日本の測量史」</a>の表によります。三方原と沖縄は、おおよその位置です。</dd>
+				<dt>14.4km、36.9km、76.1kmと角度</dt>
+				<dd>いまの三角点の座標から計算した値で、当時の観測値ではありません。</dd>
+				<dt>三角点の位置</dt>
+				<dd>国土地理院「基準点成果等閲覧サービス」の一等三角点です。明治のあとに置き直された点は、当時の位置と少し違うことがあります。</dd>
+				<dt>年代、関東大震災での変化</dt>
+				<dd>原点と三角測量の年は<a href="https://www.gsi.go.jp/sokuchikijun/sankaku-history.html" target="_blank" rel="noopener">国土地理院「位置を求める歴史」</a>、約24cmの変化は、北端にある相模原市教育委員会の説明板によります。</dd>
+				<dt>明治の地図</dt>
+				<dd>迅速測図（1880年代）。出典: 農研機構 農研機構農業環境研究部門 歴史的農業環境閲覧システム（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）。暗く加工して表示しています。</dd>
+				<dt>地形といまの地図</dt>
+				<dd><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院の標高タイルと淡色地図</a>を加工して表示しています。</dd>
+				<dt>史料の画像</dt>
+				<dd>国立国会図書館ウェブサイトから転載しました。必要な部分を切り抜き、横倒しの図は回しています。</dd>
+				<dt>現地の写真</dt>
+				<dd>2017年から2023年に、作者が訪れて撮影しました。© <a href="https://creco.net/" target="_blank" rel="noopener">creco.net</a></dd>
+			</dl>
+			<form method="dialog"><button type="submit">閉じる</button></form>
+		</dialog>
+
+		<script type="module" src="/src/main.ts"></script>
+	</body>
 </html>

@@ -1,7 +1,11 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
-})
+	// どのパスに置いても動くように、相対パスで出力する
+	base: "./",
+	build: {
+		chunkSizeWarningLimit: 1200,
+		// 小さなフォントをCSSに埋め込むと、使わない文字まで最初に読み込むことになる
+		assetsInlineLimit: 0,
+	},
+});
