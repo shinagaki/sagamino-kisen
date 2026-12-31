@@ -1,0 +1,17 @@
+# 相模野基線（creco.net/sagamino-kisen/）だけに効く設定。上のフォルダ（creco.net のブログ）の .htaccess に重ねて読まれる。
+# www の寄せ・404のページ・HSTS・nosniff などは上のものをそのまま使うので、ここに RewriteEngine は書かない（書くと上の転送が効かなくなる）。
+# 変えたら、npm run deploy の最後の確かめ（ヘッダー）が通ることを見る。
+
+<IfModule mod_headers.c>
+# assets/ の JS・CSS・フォントは、中身が変わると名前も変わるので1年
+<FilesMatch "\.(js|css|woff2)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+# 写真と共有用の画像は、名前を変えずに差し替えることがあるので1日
+<FilesMatch "\.(jpg|webp|svg)$">
+Header set Cache-Control "public, max-age=86400"
+</FilesMatch>
+
+# 読み込めるものを、このサイトと、地図・史料の配布元に限る。配布元を足したら、ここにも足す
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://cyberjapandata.gsi.go.jp https://boiledorange73.sakura.ne.jp https://dl.ndl.go.jp; connect-src 'self' https://cyberjapandata.gsi.go.jp https://boiledorange73.sakura.ne.jp; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+</IfModule>

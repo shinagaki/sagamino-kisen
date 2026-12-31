@@ -17,6 +17,18 @@ npm run lint
 npm run build     # 型の確認と、dist/ への書き出し
 ```
 
+## 公開する
+
+置き場所は https://creco.net/sagamino-kisen/ です。
+
+```bash
+npm run deploy -- --dry-run   # 検査とビルドをして、変わるファイルを出す（何も送らない）
+npm run deploy                # 送って、本番を確かめる
+npm run deploy -- --rollback  # すぐ前の版に戻す
+```
+
+読み込み先を増やしたら、`public/.htaccess` のContent-Security-Policyにも足します。共有用の画像 `public/og.jpg` は、`third` の場面の終わりの画面（1200×630）に題名を重ねたものです。
+
 ## 仕組み
 
 時刻（秒）から地図の状態が1つに決まります。各場面は時刻の区間で、終わりまで動いたら止まります。

@@ -14,6 +14,9 @@ Vanilla TypeScript + Vite + MapLibre GL v6. No framework. The 2025 React version
 
 - `npm run dev` / `npm run build` / `npm run preview`
 - `npm test` (Vitest), `npm run lint`, `npm run typecheck`
+- `npm run deploy -- --dry-run` / `npm run deploy` / `npm run deploy -- --rollback` publish to https://creco.net/sagamino-kisen/. Deploy only when the author says so.
+
+`public/.htaccess` holds the Content-Security-Policy and cache rules for this folder. A new outside host (tiles, images) must be added there, or it is blocked in production only. Keep `RewriteEngine` out of it, or the blog's www redirect above stops applying. This repository is public: keep server account names out of it.
 
 ## Architecture
 
